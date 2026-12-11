@@ -1,0 +1,28 @@
+schema_version: zb3d-rsrd-e1-e9-v1
+seed: 42
+class_names: [Background, BumpPothole]
+
+e3_instances:
+  radius_m: 0.02
+  min_points: 5
+
+e4_metrology:
+  coordinate_scale_xyz: [1.0, 1.0, 1.0]
+  calibration_symbol: metric_RSRD_m
+  coordinate_unit: m
+  ring_inner_m: 0.02
+  ring_outer_m: 0.15
+  min_ring_points: 80
+
+e6_qwen:
+  enabled: true
+  hcls_scale: 0.05
+  max_history_turns: 12
+  max_new_tokens: 96
+  numerical_guard: true
+
+visualization:
+  point_size: 1.2
+
+
+

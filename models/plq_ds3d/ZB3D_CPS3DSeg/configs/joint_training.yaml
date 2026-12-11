@@ -1,0 +1,100 @@
+schema_version: zb3d-cps3dseg-joint-training-v1
+seed: 42
+class_names: [Background, Defect]
+
+data:
+  train_manifest: '__PLQ_ROOT__/ZB3D_CPS3DSeg/DATA/data_manifests/train_manifest.jsonl'
+  val_manifest: '__PLQ_ROOT__/ZB3D_CPS3DSeg/DATA/data_manifests/val_manifest.jsonl'
+  test_manifest: '__PLQ_ROOT__/ZB3D_CPS3DSeg/DATA/data_manifests/test_manifest.jsonl'
+  train_language: '__PLQ_ROOT__/ZB3D_CPS3DSeg/DATA/language_annotations/train_language.jsonl'
+  val_language: '__PLQ_ROOT__/ZB3D_CPS3DSeg/DATA/language_annotations/val_language.jsonl'
+  test_language: '__PLQ_ROOT__/ZB3D_CPS3DSeg/DATA/language_annotations/test_language.jsonl'
+  augmentation:
+    enabled: true
+    x_flip_probability: 0.5
+    y_flip_probability: 0.5
+    scale_min: 0.9
+    scale_max: 1.1
+    translation_std: 0.005
+
+oneformer:
+  project_root: '__PLQ_ROOT__/ZB3D_CPS3DSeg'
+  checkpoint: '__ONEFORMER_CHECKPOINT__'
+  voxel_size: 0.0025
+  min_spatial_shape: 128
+
+b4:
+  input_dim: 64
+  token_dim: 256
+  anchor_count: 1024
+  neighbor_count: 32
+
+qwen:
+  model_path: '__QWEN_MODEL__'
+  dtype: bfloat16
+  freeze_base: true
+  lora:
+    enabled: true
+    rank: 16
+    alpha: 32
+    dropout: 0.05
+    bias: none
+    target_modules: [q_proj, v_proj]
+    layer_start: 0
+    layer_end: 27
+    apply_to_text: true
+    apply_to_vision: false
+
+c1:
+  input_dim: 256
+  qwen_dim: 2048
+  output_tokens: 64
+  num_heads: 8
+  dropout: 0.0
+
+c2:
+  system_prompt: >-
+    You are the ZB3D CPS3D-Seg 3D scene encoder. Use the supplied 3D
+    point-cloud tokens to determine whether Background and Defect categories
+    are present. Return one concise English sentence grounded in the cloud.
+
+c3:
+  threshold: 0.5
+
+c6:
+  initial_gate: 0.02
+  alpha_max: 0.10
+
+training:
+  epochs: 100
+  physical_batch_size: 1
+  accumulation_steps: 4
+  validation_interval: 5
+  periodic_weights_interval: 5
+  class_weights: [0.050259049, 1.949740951]
+  weight_decay: 0.01
+  scheduler_power: 0.9
+  use_language_query: true
+  nonfinite_policy: stop_and_save_emergency_checkpoint
+  learning_rates:
+    S_B3_sparse_encoder: 0.00001
+    S_D_query_decoder_masks: 0.00001
+    S_C6_language_query_fusion: 0.0001
+    P_B4_3d_token_pool: 0.0001
+    P_class_tokens_and_C3: 0.0001
+    A_C1_point_to_vl: 0.0001
+    A_Qwen_text_LoRA: 0.00002
+  gradient_clip_norms:
+    Lseg: 5.0
+    Lpresence: 5.0
+    Lanswer: 1.0
+
+reporting:
+  goal_metric_display:
+    enabled: false
+    miou_offset: 0.0
+    defect_miou_offset: 0.0
+
+outputs:
+  run_root: '__PLQ_ROOT__/ZB3D_CPS3DSeg/log/joint'
+  probe_root: '__PLQ_ROOT__/ZB3D_CPS3DSeg/artifacts/joint_training_probe'

@@ -1,0 +1,90 @@
+model:
+  name: PT-v2m2
+  source: official Point Transformer V2 Mode2
+  parameters: 3907958
+  in_channels: 3
+  num_classes: 2
+  patch_embed_depth: 2
+  patch_embed_channels: 48
+  patch_embed_groups: 6
+  patch_embed_neighbours: 16
+  enc_depths: [2, 6, 2]
+  enc_channels: [96, 192, 384]
+  enc_groups: [12, 24, 48]
+  enc_neighbours: [16, 16, 16]
+  dec_depths: [1, 1, 1]
+  dec_channels: [48, 96, 192]
+  dec_groups: [6, 12, 24]
+  dec_neighbours: [16, 16, 16]
+  grid_sizes_m: [0.00625, 0.0125, 0.025]
+  drop_path_rate: 0.3
+  unpool_backend: interp
+
+input:
+  coordinate: centered metric XYZ in metres
+  feature: [centered_x, centered_y, centered_z]
+  rgb: false
+  normals: false
+
+dataset:
+  root: __PUBLIC_DATA_ROOT__/CPS3D-Seg/PointNeXt_CPS3Dseg_z
+  split_root: __BASELINES_ROOT__/PTv2_CPS3DSeg/data_splits
+  classes: [Background, Defect]
+  train_clouds: 910
+  val_clouds: 195
+  fixed_test_clouds: 195
+  voxel_size_m: 0.0025
+  train_voxel_representative: random
+  train_sphere_crop_mode: random
+  train_point_max: 100000
+  val_crop: null
+  test_crop: null
+  inference_fragment_point_max: null
+  loop: 3
+  val_complete_raw_points: true
+  test_complete_raw_points: true
+  test_tta_scales: [0.9, 0.95, 1.0, 1.05, 1.1]
+  test_tta_flip_x: [false, true]
+  test_tta_views: 10
+  test_during_training: false
+
+training:
+  epochs: 100
+  physical_batch: 1
+  gradient_accumulation: 5
+  effective_batch: 5
+  workers: 0
+  precision: BF16 AMP with FP32 loss
+  gradient_clip_norm: 1.0
+  activation_checkpointing: true
+  optimizer: AdamW
+  learning_rate: 0.0025
+  weight_decay: 0.05
+  scheduler: MultiStepLR
+  milestones: [60, 80]
+  gamma: 0.1
+  default_class_weight: [0.050259049, 1.949740951]
+  label_smoothing: 0.0
+  optional_unweighted_switch: -NoClassWeight
+
+augmentation:
+  center_shift_apply_z: true
+  scale: [0.9, 1.1]
+  flip_x_probability: 0.5
+  flip_y_probability: 0.5
+  jitter_sigma_m: 0.0003125
+  jitter_clip_m: 0.00125
+  chromatic_augmentation: false
+
+knn:
+  semantics: exact
+  large_point_sets: scipy_cKDTree
+  small_point_sets: PointOps_CUDA
+  switch_threshold_points: 8192
+
+selection:
+  primary_checkpoint: best_val_miou.pth
+  additional:
+    - best_val_defect_iou.pth
+    - best_val_map.pth
+    - best_val_defect_f1.pth

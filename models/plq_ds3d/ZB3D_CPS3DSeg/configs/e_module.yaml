@@ -1,0 +1,25 @@
+schema_version: zb3d-cps3dseg-e1-e9-v1
+seed: 42
+class_names: [Background, Defect]
+
+e3_instances:
+  radius_mm: 0.025
+  min_points: 5
+
+e4_metrology:
+  coordinate_scale_xyz: [1.0, 1.0, 1.0]
+  calibration_symbol: theta_cal_CPS=x
+  coordinate_unit: raw_unit
+  ring_inner_mm: 0.015
+  ring_outer_mm: 0.10
+  min_ring_points: 40
+
+e6_qwen:
+  enabled: true
+  hcls_scale: 0.05
+  max_history_turns: 12
+  max_new_tokens: 96
+  numerical_guard: true
+
+visualization:
+  point_size: 1.2

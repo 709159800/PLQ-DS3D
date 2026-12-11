@@ -1,0 +1,41 @@
+project_name: 3D-GCN_CPS3DSeg
+model_name: 3D-GCN-XYZ-Weighted
+data_root: __PUBLIC_DATA_ROOT__/CPS3D-Seg/PointNeXt_CPS3Dseg_z
+split_root: __BASELINES_ROOT__/3D-GCN_CPS3DSeg/data_splits/cps3dseg_fixed_v1
+output_root: __BASELINES_ROOT__/3D-GCN_CPS3DSeg/log/cps3dseg
+seed: 7573
+num_classes: 2
+point_count: 8192
+core_points: 6144
+train_loop: 8
+batch_size: 8
+eval_batch_size: 8
+num_workers: 0
+epochs: 100
+voxel_size: 0.0025
+model:
+  support_num: 1
+  neighbor_num: 50
+optimizer:
+  type: Adam
+  lr: 0.0001
+  weight_decay: 0.0
+  grad_clip: 10.0
+scheduler:
+  type: StepLR
+  step_size: 10
+  gamma: 0.5
+loss:
+  class_weights: [0.050259049, 1.949740951]
+  label_smoothing: 0.0
+augmentation:
+  scale: [0.95, 1.05]
+  jitter_sigma: 0.002
+  jitter_clip: 0.01
+validation:
+  split_file: val.txt
+  full_original_points: true
+test:
+  split_file: test.txt
+  full_original_points: true
+  expected_split_sha256: 6bf589ae2a5ca4d1d439a7f54d9f26580719001b8c05ae9e13d4fd3d2ef8759b

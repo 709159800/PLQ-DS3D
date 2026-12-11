@@ -1,0 +1,71 @@
+# ZB3D C1-C6 observable runtime contract (OPT-SND first).
+schema_version: zb3d-c1-c6-probe-v1
+seed: 42
+class_names: [Background, Burst, Pit, Stain, Warpage, Pinhole]
+
+inputs:
+  b4_latest_file: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/b1_b4_probe/LATEST_SUCCESS.txt'
+  language_jsonl: '__PLQ_ROOT__/ZB3D_OPTSND/DATA/language_annotations/train_language.jsonl'
+  oneformer_checkpoint: '__BASELINES_ROOT__/OneFormer3D_OPTSND/log/optsnd/OneFormer3D-Semantic200-Unweighted-20260730-192716/checkpoint/best_val_miou.pth'
+
+output_root: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/c1_c6_probe'
+
+qwen:
+  model_path: '__QWEN_MODEL__'
+  dtype: bfloat16
+  freeze_base: true
+
+  lora:
+    # Master ablation switch. Default ON as agreed.
+    enabled: true
+
+    rank: 16
+    alpha: 32
+    dropout: 0.05
+    bias: none
+
+    # Apply LoRA to every text Transformer layer, 0 through 27 inclusive.
+    target_modules:
+      - q_proj
+      - v_proj
+    layer_start: 0
+    layer_end: 27
+
+    # ZB3D injects point-cloud embeddings directly into the text hidden space.
+    apply_to_text: true
+    apply_to_vision: false
+
+    # C2 and E6 share one loaded Qwen model and the same domain adapter.
+    use_in_c2: true
+    use_in_e6: true
+
+    # Keep the complete learned adapter contribution during inference.
+    inference_scale: 1.0
+
+c1:
+  input_dim: 256
+  qwen_dim: 2048
+  output_tokens: 64
+  num_heads: 8
+  dropout: 0.0
+
+c2:
+  system_prompt: >-
+    You are the fixed ZB3D 3D scene encoder. Use the supplied 3D point-cloud
+    tokens to identify which of these categories are present: background,
+    burst, pit, stain, warpage, and pinhole. Return one concise English sentence.
+  max_new_tokens: 32
+
+c3:
+  threshold: 0.5
+
+c6:
+  initial_gate: 0.02
+  # Effective gate is alpha_max * sigmoid(raw_gate); no training-time clamp.
+  alpha_max: 0.10
+
+# Runtime contract for enabled=false:
+# - do not inject/activate any LoRA module;
+# - keep all original Qwen parameters frozen;
+# - continue training/using C1, C3, C4, C6 and D according to their own config;
+# - use this mode only for the strict no-LoRA ablation or troubleshooting.

@@ -1,0 +1,55 @@
+project: DGCNN_RSRD
+protocol: rsrd_official90_v1
+
+model:
+  name: DGCNN
+  source: author TensorFlow semantic segmentation architecture
+  input_channels: 6
+  input: aligned metric local XYZ + cloud-normalized XYZ
+  edge_channels: [64, 64, 64]
+  global_channels: 1024
+  segmentation_head: [512, 256, 2]
+  dropout: 0.3
+  k: 20
+  knn_query_chunk: 512
+
+dataset:
+  root: __BASELINES_ROOT__/DGCNN_RSRD/data/rsrd_official90_v1/cache
+  split_root: __BASELINES_ROOT__/DGCNN_RSRD/data_splits
+  train_clouds: 496
+  val_clouds: 124
+  fixed_test_clouds: 90
+  block_size_m: 3.0
+  minimum_train_block_points: 100
+  points_per_block: 4096
+  occupied_train_blocks: 992
+  loop: 4
+  virtual_train_blocks: 3968
+  voxelization: false
+  val_complete_original_points: true
+  test_complete_original_points: true
+
+training:
+  epochs: 100
+  precision: fp32
+  tf32: false
+  physical_batch: 8
+  gradient_accumulation: 3
+  effective_batch: 24
+  workers: 0
+  drop_last: true
+  forward_steps_per_epoch: 495
+  optimizer_updates_per_epoch: 165
+  optimizer: Adam
+  learning_rate: 0.001
+  decay_factor: 0.5
+  decay_every_optimizer_updates: 10000
+  minimum_learning_rate: 0.00001
+  class_weight: [0.455090994, 1.544909006]
+  label_smoothing: 0.0
+
+fixed_test_disclosure:
+  duplicate_cloud_samples: 0
+  source_frames_shared_with_train: 43
+  source_frames_shared_with_val: 13
+

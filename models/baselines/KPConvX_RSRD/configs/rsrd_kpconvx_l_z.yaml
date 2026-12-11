@@ -1,0 +1,52 @@
+project_name: KPConvX_RSRD
+model_name: KPConvX-L-Z
+data_root: __BASELINES_ROOT__/KPConvX_RSRD/data/rsrd_official90_v1
+output_root: __BASELINES_ROOT__/KPConvX_RSRD/log/rsrd
+
+seed: 20260724
+num_classes: 2
+in_channels: 1
+voxel_size: 0.01
+batch_size: 1
+gradient_accumulation: 8
+num_workers: 0
+epochs: 100
+
+model:
+  official_variant: KPConvX-L
+  layer_blocks: [3, 3, 9, 12, 3]
+  neighbor_limits: [12, 16, 20, 20, 20]
+
+optimizer:
+  type: AdamW
+  lr: 0.0025
+  weight_decay: 0.0001
+  grad_clip: 10.0
+
+scheduler:
+  type: CosineAnnealingLR
+  eta_min: 0.00001
+
+loss:
+  baseline_label_smoothing: 0.2
+  weighted_class_weights: [0.159691332, 1.840308668]
+  weighted_label_smoothing: 0.0
+
+augmentation:
+  anisotropic_scale: [0.9, 1.1]
+  jitter_sigma: 0.005
+  jitter_clip: 0.02
+
+precision:
+  amp: false
+  dtype: float32
+
+validation:
+  split_file: val.txt
+  full_original_points: true
+  every_epochs: 1
+
+test:
+  split_file: test.txt
+  full_original_points: true
+  expected_split_sha256: c153840ca8fe45a77535d8611cc67f5570133d3274787953661d3e918d251a23

@@ -1,0 +1,44 @@
+project_name: 3D-GCN_FRD3D
+model_name: 3D-GCN-XYZ-Official
+data_root: __FRD3D_ROOT__/PointCloud_NPY
+train_cache_root: __BASELINES_ROOT__/PointNeXt_FRD3D/cache/train_voxel001_v1
+cache_index_root: __BASELINES_ROOT__/PointNeXt_FRD3D/cache/train_voxel001_v1_indices
+split_root: __BASELINES_ROOT__/3D-GCN_FRD3D/data_splits/FRD3D_fixed_v1
+output_root: __BASELINES_ROOT__/3D-GCN_FRD3D/log/frd3d
+seed: 20260816
+num_classes: 5
+point_count: 8192
+core_points: 6144
+train_loop: 30
+batch_size: 12
+eval_batch_size: 12
+num_workers: 2
+epochs: 100
+voxel_size: 0.01
+sampling_mode: hybrid50
+defect_probability: 0.5
+crop_span_mm: 2.0
+model:
+  support_num: 1
+  neighbor_num: 50
+optimizer:
+  type: Adam
+  lr: 0.0001
+  weight_decay: 0.0
+  grad_clip: 10.0
+scheduler:
+  type: StepLR
+  step_size: 10
+  gamma: 0.5
+loss:
+  class_weight_mode: mild
+  label_smoothing: 0.0
+  mild_class_weights: [1.0, 5.142996567, 7.139581251, 4.142021918, 8.0]
+validation:
+  split_file: val.txt
+  interval: 1
+  full_original_points: true
+test:
+  split_file: test.txt
+  fixed_samples: 152
+  expected_split_sha256: C4C392D98E0C178D3AEFE90F00B2F1CFC9F0A5BE550D7EA3D7D1C0884C54B917

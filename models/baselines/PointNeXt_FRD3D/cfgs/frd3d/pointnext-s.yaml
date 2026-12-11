@@ -1,0 +1,113 @@
+model:
+  NAME: BaseSeg
+  encoder_args:
+    NAME: PointNextEncoder
+    blocks: [1, 1, 1, 1, 1]
+    strides: [1, 4, 4, 4, 4]
+    sa_layers: 2
+    sa_use_res: true
+    width: 32
+    in_channels: 1
+    expansion: 4
+    radius: 0.1
+    nsample: 32
+    aggr_args:
+      feature_type: dp_fj
+      reduction: max
+    group_args:
+      NAME: ballquery
+      normalize_dp: true
+    conv_args:
+      order: conv-norm-act
+    act_args:
+      act: relu
+    norm_args:
+      norm: bn
+  decoder_args:
+    NAME: PointNextDecoder
+  cls_args:
+    NAME: SegHead
+    num_classes: 5
+    in_channels: null
+    norm_args:
+      norm: bn
+
+dataset:
+  common:
+    NAME: FRD3D
+    data_root: __FRD3D_ROOT__/PointCloud_NPY
+    split_root: __BASELINES_ROOT__/PointNeXt_FRD3D/data_splits/FRD3D_fixed_v1
+    metadata_root: __BASELINES_ROOT__/PointNeXt_FRD3D/metadata
+    sampling_index_root: __BASELINES_ROOT__/PointNeXt_FRD3D/sampling_index
+    train_cache_root: __BASELINES_ROOT__/PointNeXt_FRD3D/cache/train_voxel001_v1
+    cache_sampling_index_root: __BASELINES_ROOT__/PointNeXt_FRD3D/cache/train_voxel001_v1_indices
+    use_train_cache: true
+    voxel_size: 0.01
+  train:
+    split: train
+    split_file: train.txt
+    voxel_max: 24000
+    loop: 15
+    presample: false
+    variable: false
+    shuffle: true
+    sampling_mode: hybrid50
+    defect_crop_probability: 0.5
+    crop_span_mm: 2.0
+  val:
+    split: val
+    split_file: val.txt
+    voxel_max: 24000
+    loop: 1
+    presample: false
+    variable: false
+    shuffle: false
+    sampling_mode: official_random
+    defect_crop_probability: 0.0
+    crop_span_mm: 2.0
+  test:
+    split: test
+    split_file: test.txt
+    voxel_max: 24000
+    loop: 1
+    presample: false
+    variable: false
+    shuffle: false
+    sampling_mode: official_random
+    defect_crop_probability: 0.0
+    crop_span_mm: 2.0
+
+feature_keys: x
+num_classes: 5
+class_names: [Background, Scratch, Pit, Bump, Stain]
+defect_class_indices: [1, 2, 3, 4]
+batch_size: 21
+accumulation_steps: 1
+val_batch_size: 1
+
+dataloader:
+  num_workers: 2
+  persistent_workers: true
+
+datatransforms:
+  train: [PointsToTensor, PointCloudScaling, PointCloudXYZAlign, PointCloudJitter]
+  val: [PointsToTensor, PointCloudXYZAlign]
+  kwargs:
+    gravity_dim: 2
+    scale: [0.9, 1.1]
+    jitter_sigma: 0.005
+    jitter_clip: 0.02
+
+epochs: 100
+val_freq: 1
+label_smoothing: 0.2
+lr: 0.0065625
+min_lr: 0.00001
+weight_decay: 0.0001
+grad_norm_clip: 10.0
+use_amp: false
+seed: 20260816
+deterministic: true
+class_weight_mode: mild
+run_test_after_train: false
+root_dir: __BASELINES_ROOT__/PointNeXt_FRD3D/log/frd3d

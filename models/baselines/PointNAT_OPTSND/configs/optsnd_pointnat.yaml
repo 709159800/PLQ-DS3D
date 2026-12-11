@@ -1,0 +1,43 @@
+model:
+  name: PointNAT
+  blocks: [1, 2, 2, 6, 2]
+  strides: [1, 4, 4, 4, 4]
+  width: 64
+  in_channels: 4
+  input: "aligned XYZ coordinates + [nx, ny, nz, local_z]"
+  radius: 0.1
+  nsample: 32
+  num_classes: 6
+
+dataset:
+  root: "__PUBLIC_DATA_ROOT__/OPT-SND"
+  split_root: "__BASELINES_ROOT__/PointNAT_OPTSND/data_splits"
+  train_clouds: 593
+  val_clouds: 149
+  fixed_test_clouds: 163
+  voxel_size: 0.04
+  voxel_max: 24000
+  loop: 8
+  val_complete_original_points: true
+  test_complete_original_points: true
+  tile_overlap: 0.5
+
+training:
+  epochs: 100
+  precision: fp32
+  physical_batch: 8
+  gradient_accumulation: 1
+  effective_batch: 8
+  knn_backend: pointops_cuda_exact
+  cuda_allocator: native_gc075_split256mb
+  memory_check_interval_batches: 25
+  workers: 0
+  optimizer: AdamW
+  learning_rate: 0.01
+  weight_decay: 0.0001
+  scheduler: cosine
+  minimum_learning_rate: 0.00001
+  gradient_clip: 10
+  default_class_weight: [0.50, 1.00, 2.50, 4.00, 0.75, 1.00]
+  default_label_smoothing: 0.0
+  optional_unweighted_label_smoothing: 0.2

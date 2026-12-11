@@ -1,0 +1,81 @@
+project_name: OA-CNNs_OPTSND
+model_name: OACNNs-v1m1-XYZNormal
+training_protocol: oacnns-official-logic500
+data_root: __PUBLIC_DATA_ROOT__/OPT-SND
+split_root: __BASELINES_ROOT__/OA-CNNs_OPTSND/data_splits/optsnd_fixed_v1
+output_root: __BASELINES_ROOT__/OA-CNNs_OPTSND/log/optsnd
+
+seed: 107
+num_classes: 6
+in_channels: 6
+voxel_size: 0.02
+train_sample_rate: 0.8
+train_voxel_max: 100000
+train_loop: 1
+batch_size: 2
+gradient_accumulation: 6
+num_workers: 4
+epochs: 500
+amp_dtype: float16
+mix_prob: 0.8
+
+model:
+  embed_channels: 64
+  enc_num_ref: [16, 16, 16, 16]
+  enc_channels: [64, 64, 128, 256]
+  groups: [4, 4, 8, 16]
+  enc_depth: [3, 3, 9, 8]
+  down_ratio: [2, 2, 2, 2]
+  dec_channels: [256, 256, 256, 256]
+  point_grid_size:
+    - [8, 12, 16, 16]
+    - [6, 9, 12, 12]
+    - [4, 6, 8, 8]
+    - [3, 4, 6, 6]
+  dec_depth: [2, 2, 2, 2]
+
+optimizer:
+  type: AdamW
+  lr: 0.001
+  weight_decay: 0.02
+  grad_clip: 10.0
+
+scheduler:
+  type: OneCycleLR
+  max_lr: 0.001
+  pct_start: 0.05
+  anneal_strategy: cos
+  div_factor: 10.0
+  final_div_factor: 1000.0
+
+loss:
+  class_weight: null
+  label_smoothing: 0.0
+
+augmentation:
+  random_dropout_ratio: 0.2
+  random_dropout_application_ratio: 0.2
+  rotate_z: [-1.0, 1.0]
+  rotate_xy: [-0.015625, 0.015625]
+  rotate_probability: 0.5
+  scale: [0.9, 1.1]
+  flip_probability: 0.5
+  jitter_sigma: 0.005
+  jitter_clip: 0.02
+  elastic_distortion: [[0.2, 0.4], [0.8, 1.6]]
+  elastic_probability: 0.95
+
+validation:
+  split_file: val.txt
+  full_resolution: true
+  max_votes: 0
+  every_epochs: 1
+  amp_dtype: float32
+
+test:
+  split_file: test_fixed_163.txt
+  manifest: __BASELINES_ROOT__/OA-CNNs_OPTSND/data_splits/optsnd_fixed_v1/test_manifest.csv
+  full_resolution: true
+  max_votes: 0
+  amp_dtype: float32
+  expected_split_sha256: 300f139894a1256a18f08f76bb2ff731be11684c190c5063b19316bfdae15923

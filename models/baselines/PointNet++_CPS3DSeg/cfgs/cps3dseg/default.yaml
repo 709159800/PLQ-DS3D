@@ -1,0 +1,84 @@
+dataset:
+  common:
+    NAME: CPS3DSeg
+    data_root: __BASELINES_ROOT__/PointNet++_CPS3DSeg/data/cps3dseg_z_v2
+    normalize_coord: True
+  train:
+    split: train
+    split_file: train.txt
+    voxel_size: null
+    voxel_max: null
+    loop: 1
+    variable: True
+    shuffle: True
+  val:
+    split: val
+    split_file: val.txt
+    voxel_size: null
+    voxel_max: null
+    loop: 1
+    variable: True
+    shuffle: False
+  test:
+    split: test
+    split_file: test.txt
+    voxel_size: null
+    voxel_max: null
+    loop: 1
+    variable: True
+    shuffle: False
+
+feature_keys: heights
+num_classes: 2
+batch_size: 1
+val_batch_size: 1
+step_per_update: 1
+
+dataloader:
+  num_workers: 0
+
+datatransforms:
+  train: [PointsToTensor, PointCloudXYZAlign, PointCloudScaling, PointCloudJitter]
+  val: [PointsToTensor, PointCloudXYZAlign]
+  vote: []
+  kwargs:
+    gravity_dim: 2
+    scale: [0.95, 1.05]
+    jitter_sigma: 0.002
+    jitter_clip: 0.01
+
+val_fn: validate
+ignore_index: null
+seed: 7573
+epochs: 50
+
+cls_weighed_loss: True
+criterion_args:
+  NAME: CrossEntropy
+  label_smoothing: 0.0
+
+optimizer:
+  NAME: adamw
+  weight_decay: 1.0e-4
+
+sched: cosine
+warmup_epochs: 0
+min_lr: 1.0e-5
+lr: 0.001
+grad_norm_clip: 10
+use_voting: False
+use_amp: False
+
+compute_map: True
+defect_class_indices: [1]
+run_test_after_train: False
+
+root_dir: __BASELINES_ROOT__/PointNet++_CPS3DSeg/log
+log_dir: cps3dseg_pointnet2
+save_freq: -1
+val_freq: 1
+print_freq: 20
+
+wandb:
+  use_wandb: False
+  project: PointNet2-CPS3DSeg

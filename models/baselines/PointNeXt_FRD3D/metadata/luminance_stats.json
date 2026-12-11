@@ -1,0 +1,8 @@
+{
+  "source": "fixed training split only",
+  "protocol": "FRD3D_fixed_v1",
+  "valid_points": 3674542165,
+  "p1": 54.0,
+  "p99": 809.0,
+  "normalization": "clip((luminance_raw-p1)/(p99-p1), 0, 1)"
+}

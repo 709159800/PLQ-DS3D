@@ -1,0 +1,84 @@
+model:
+  name: PT-v3m1-RPE
+  source: official Point Transformer V3 Mode1
+  in_channels: 6
+  num_classes: 6
+  order: [z, z-trans, hilbert, hilbert-trans]
+  stride: [2, 2, 2, 2]
+  enc_depths: [2, 2, 2, 6, 2]
+  enc_channels: [32, 64, 128, 256, 512]
+  enc_heads: [2, 4, 8, 16, 32]
+  enc_patch_size: [128, 128, 128, 128, 128]
+  dec_depths: [2, 2, 2, 2]
+  dec_channels: [64, 64, 128, 256]
+  dec_heads: [4, 4, 8, 16]
+  dec_patch_size: [128, 128, 128, 128]
+  enable_flash: false
+  enable_rpe: true
+  upcast_attention: true
+  upcast_softmax: true
+  shuffle_orders: true
+  drop_path: 0.3
+
+input:
+  coordinate: centered metric XYZ in millimetres
+  grid_coordinate: floor(XYZ / 0.025 mm)
+  feature: [centered_x, centered_y, centered_z, nx, ny, nz]
+  source_normals: true
+  rgb: false
+
+dataset:
+  root: __PUBLIC_DATA_ROOT__/OPT-SND
+  split_root: __BASELINES_ROOT__/PTv3_OPTSND/data_splits
+  classes: [Normal, Burst, Pit, Stain, Warpage, Pinhole]
+  train_clouds: 593
+  val_clouds: 149
+  fixed_test_clouds: 163
+  voxel_size_mm: 0.025
+  point_max: 204800
+  train_sample_rate: 0.6
+  loop: 4
+  val_complete_raw_points: true
+  test_complete_raw_points: true
+  test_during_training: false
+
+training:
+  epochs: 100
+  physical_batch: 1
+  gradient_accumulation: 5
+  effective_batch: 5
+  workers: 0
+  precision: FP16 AMP with GradScaler
+  optimizer: AdamW
+  base_max_lr: 0.006
+  block_max_lr: 0.0006
+  weight_decay: 0.05
+  scheduler: OneCycleLR
+  pct_start: 0.05
+  div_factor: 10
+  final_div_factor: 1000
+  default_class_weight: [0.50, 1.00, 2.50, 4.00, 0.75, 1.00]
+  objective: weighted CrossEntropy plus unweighted multiclass Lovasz
+  label_smoothing: 0.0
+  optional_unweighted_switch: -NoClassWeight
+
+augmentation:
+  random_dropout_ratio: 0.2
+  random_dropout_probability: 0.2
+  rotate_z_probability: 0.5
+  rotate_x_y_range_pi: [-0.015625, 0.015625]
+  rotate_x_y_probability: 0.5
+  scale: [0.9, 1.1]
+  flip_x_probability: 0.5
+  flip_y_probability: 0.5
+  jitter_sigma_mm: 0.00625
+  jitter_clip_mm: 0.025
+  chromatic_augmentation: false
+
+selection:
+  primary_checkpoint: best_val_miou.pth
+  additional:
+    - best_val_defect_miou.pth
+    - best_val_pit_stain_miou.pth
+    - best_val_map.pth
+

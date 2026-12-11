@@ -1,0 +1,39 @@
+project_name: 3D-GCN_RSRD
+model_name: 3D-GCN-XYZ
+data_root: __BASELINES_ROOT__/3D-GCN_RSRD/data_cache/rsrd_official90_v1
+source_pcd_root: __PUBLIC_DATA_ROOT__/RSRD/rsrd_segmentation
+split_root: __BASELINES_ROOT__/3D-GCN_RSRD/data_splits/rsrd_official90_v1
+output_root: __BASELINES_ROOT__/3D-GCN_RSRD/log/rsrd
+seed: 20260724
+num_classes: 2
+batch_size: 1
+gradient_accumulation: 8
+num_workers: 0
+epochs: 100
+model:
+  support_num: 1
+  neighbor_num: 50
+optimizer:
+  type: Adam
+  lr: 0.0001
+  weight_decay: 0.0
+  grad_clip: 10.0
+scheduler:
+  type: StepLR
+  step_size: 10
+  gamma: 0.5
+loss:
+  default_label_smoothing: 0.2
+  weighted_class_weights: [0.455090994, 1.544909006]
+  weighted_label_smoothing: 0.0
+augmentation:
+  anisotropic_scale: [0.9, 1.1]
+  jitter_sigma: 0.005
+  jitter_clip: 0.02
+validation:
+  split_file: val.txt
+  full_original_points: true
+test:
+  split_file: test.txt
+  full_original_points: true
+  expected_split_sha256: c153840ca8fe45a77535d8611cc67f5570133d3274787953661d3e918d251a23

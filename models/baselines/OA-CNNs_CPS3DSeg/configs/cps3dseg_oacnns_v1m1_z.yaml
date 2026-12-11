@@ -1,0 +1,64 @@
+project_name: OA-CNNs_CPS3DSeg
+model_name: OACNNs-v1m1-Z
+training_protocol: oacnns-weighted-onecycle100
+data_root: __BASELINES_ROOT__/OA-CNNs_CPS3DSeg/data/cps3dseg_z_v2
+output_root: __BASELINES_ROOT__/OA-CNNs_CPS3DSeg/log/cps3dseg
+
+seed: 7573
+num_classes: 2
+in_channels: 1
+voxel_size: 0.0025
+batch_size: 1
+num_workers: 0
+epochs: 100
+amp_dtype: bfloat16
+
+model:
+  embed_channels: 64
+  enc_num_ref: [16, 16, 16, 16]
+  enc_channels: [64, 64, 128, 256]
+  groups: [4, 4, 8, 16]
+  enc_depth: [3, 3, 9, 8]
+  down_ratio: [2, 2, 2, 2]
+  dec_channels: [256, 256, 256, 256]
+  point_grid_size:
+    - [8, 12, 16, 16]
+    - [6, 9, 12, 12]
+    - [4, 6, 8, 8]
+    - [3, 4, 6, 6]
+  dec_depth: [2, 2, 2, 2]
+
+optimizer:
+  type: AdamW
+  lr: 0.001
+  weight_decay: 0.02
+  grad_clip: 10.0
+
+scheduler:
+  type: OneCycleLR
+  max_lr: 0.001
+  pct_start: 0.05
+  anneal_strategy: cos
+  div_factor: 10.0
+  final_div_factor: 1000.0
+
+loss:
+  baseline_label_smoothing: 0.2
+  weighted_class_weights: [0.276683754, 1.723316246]
+  weighted_label_smoothing: 0.0
+  default_use_class_weight: true
+
+augmentation:
+  scale: [0.95, 1.05]
+  jitter_sigma: 0.002
+  jitter_clip: 0.01
+
+validation:
+  split_file: val.txt
+  full_original_points: true
+  every_epochs: 1
+
+test:
+  split_file: test.txt
+  full_original_points: true
+  expected_split_sha256: 6bf589ae2a5ca4d1d439a7f54d9f26580719001b8c05ae9e13d4fd3d2ef8759b

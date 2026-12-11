@@ -1,0 +1,10 @@
+{
+  "formula": "clip((f_background/f_class)**0.25, 1, 8)",
+  "weights": {
+    "Background": 1.0,
+    "Scratch": 5.142996567189863,
+    "Pit": 7.139581251109704,
+    "Bump": 4.142021917817854,
+    "Stain": 8.0
+  }
+}

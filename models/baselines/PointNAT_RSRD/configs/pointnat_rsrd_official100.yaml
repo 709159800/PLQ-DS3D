@@ -1,0 +1,51 @@
+project: PointNAT_RSRD
+protocol: rsrd_official90_v1
+data_root: __BASELINES_ROOT__/PointNAT_RSRD/data/rsrd_official90_v1/cache
+split_root: __BASELINES_ROOT__/PointNAT_RSRD/data_splits
+classes: [Background, BumpPothole]
+model:
+  architecture: PointNAT official semantic segmentation
+  blocks: [1, 2, 2, 6, 2]
+  strides: [1, 4, 4, 4, 4]
+  width: 64
+  nsample: 32
+  radius: 0.1
+  coordinates: aligned metric XYZ
+  features: local z
+  in_channels: 1
+  num_classes: 2
+training:
+  epochs: 100
+  loop: 10
+  voxel_size_m: 0.01
+  voxel_max: 8192
+  random_voxel_representative: true
+  random_spatial_crop: true
+  class_aware_crop: false
+  batch_size: 8
+  accumulation_steps: 1
+  effective_batch: 8
+  knn_backend: pointops_cuda_exact
+  cuda_allocator: native_gc075_split256mb
+  memory_check_interval_batches: 25
+  precision: FP32
+  workers: 0
+  optimizer: AdamW
+  learning_rate: 0.01
+  weight_decay: 0.0001
+  scheduler: cosine
+  minimum_learning_rate: 0.00001
+  gradient_clip_norm: 10.0
+  default_class_weight: [0.455090994, 1.544909006]
+  default_label_smoothing: 0.0
+  optional_unweighted_label_smoothing: 0.2
+validation_and_test:
+  voxel_size_m: 0.01
+  voxel_max: null
+  crop: false
+  padding: false
+  inverse_map_to_every_raw_point: true
+fixed_split:
+  train: 496
+  val: 124
+  test: 90

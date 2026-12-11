@@ -1,0 +1,48 @@
+project: PointNAT_CPS3DSeg
+data_root: __PUBLIC_DATA_ROOT__/CPS3D-Seg/PointNeXt_CPS3Dseg_z
+split_root: __BASELINES_ROOT__/PointNAT_CPS3DSeg/data_splits
+classes: [Background, Defect]
+model:
+  architecture: PointNAT official semantic segmentation
+  blocks: [1, 2, 2, 6, 2]
+  strides: [1, 4, 4, 4, 4]
+  width: 64
+  nsample: 32
+  radius: 0.1
+  input_coordinates: per-cloud normalized XYZ
+  input_features: normalized z
+  in_channels: 1
+  num_classes: 2
+training:
+  epochs: 100
+  loop: 8
+  voxel_size: 0.0025
+  voxel_max: 24000
+  defect_center_probability: 0.5
+  batch_size: 8
+  accumulation_steps: 1
+  effective_batch: 8
+  knn_backend: pointops_cuda_exact
+  cuda_allocator: native_gc075_split256mb
+  memory_check_interval_batches: 25
+  precision: FP32
+  workers: 0
+  optimizer: AdamW
+  learning_rate: 0.01
+  weight_decay: 0.0001
+  scheduler: cosine
+  minimum_learning_rate: 0.00001
+  gradient_clip_norm: 10.0
+  default_class_weight: [0.050259049, 1.949740951]
+  default_label_smoothing: 0.0
+  optional_unweighted_label_smoothing: 0.2
+validation_and_test:
+  complete_original_points: true
+  voxel_downsampling: false
+  tile_points: 24000
+  tile_overlap: 0.5
+  logit_average: true
+fixed_split:
+  train: 910
+  val: 195
+  test: 195

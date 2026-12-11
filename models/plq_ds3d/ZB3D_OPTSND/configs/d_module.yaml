@@ -1,0 +1,31 @@
+# ZB3D D0-D3 observable runtime contract (OPT-SND first).
+schema_version: zb3d-d0-d3-probe-v1
+seed: 42
+class_names: [Background, Burst, Pit, Stain, Warpage, Pinhole]
+
+inputs:
+  b_latest_file: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/b1_b4_probe/LATEST_SUCCESS.txt'
+  c_latest_file: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/c1_c6_probe/LATEST_SUCCESS.txt'
+  oneformer_project: '__BASELINES_ROOT__/OneFormer3D_OPTSND'
+  oneformer_checkpoint: '__BASELINES_ROOT__/OneFormer3D_OPTSND/log/optsnd/OneFormer3D-Semantic200-Unweighted-20260730-192716/checkpoint/best_val_miou.pth'
+  label_mapping: '__PLQ_ROOT__/ZB3D_OPTSND/DATA/metadata/label_mapping_6class.json'
+
+output_root: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/d0_d3_probe'
+
+d0:
+  # Master ablation switch. Default ON as agreed.
+  use_language_query: true
+  # C6 predicts per-class alpha. D0 is the sole place where it is applied.
+  alpha_max: 0.10
+
+d1_d3:
+  # These values document the loaded official decoder; its checkpoint weights
+  # and actual module configuration remain authoritative.
+  num_layers: 3
+  num_queries: 6
+  query_dim: 256
+  voxel_feature_dim: 64
+
+visualization:
+  point_size: 1.2
+

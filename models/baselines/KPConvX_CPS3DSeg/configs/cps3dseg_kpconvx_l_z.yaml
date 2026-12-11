@@ -1,0 +1,63 @@
+project_name: KPConvX_CPS3DSeg
+model_name: KPConvX-L-Z
+data_root: __BASELINES_ROOT__/KPConvX_CPS3DSeg/data/cps3dseg_z_v2
+output_root: __BASELINES_ROOT__/KPConvX_CPS3DSeg/log/cps3dseg
+
+seed: 7573
+num_classes: 2
+in_channels: 1
+voxel_size: 0.0025
+batch_size: 1
+num_workers: 2
+epochs: 100
+
+cache:
+  enabled: true
+
+training_cloud:
+  max_voxel_points: 0
+  crop_mode: full_cloud
+  defect_center_probability: 0.0
+
+model:
+  official_variant: KPConvX-L
+  layer_blocks: [3, 3, 9, 12, 3]
+  neighbor_limits: [8, 12, 16, 16, 16]
+  shell_sizes: [1, 14, 28]
+  kp_radius: 2.3
+  radius_scaling: 2.2
+  init_channels: 64
+  channel_scaling: 1.414
+
+optimizer:
+  type: AdamW
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 10.0
+
+scheduler:
+  type: CosineAnnealingLR
+  eta_min: 0.00001
+
+loss:
+  class_weights: [0.050259049, 1.949740951]
+  label_smoothing: 0.0
+
+precision:
+  amp: true
+  dtype: bfloat16
+
+augmentation:
+  scale: [0.95, 1.05]
+  jitter_sigma: 0.002
+  jitter_clip: 0.01
+
+validation:
+  split_file: val.txt
+  full_original_points: true
+  every_epochs: 2
+
+test:
+  split_file: test.txt
+  full_original_points: true
+  expected_split_sha256: 6bf589ae2a5ca4d1d439a7f54d9f26580719001b8c05ae9e13d4fd3d2ef8759b

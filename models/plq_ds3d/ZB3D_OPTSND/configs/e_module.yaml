@@ -1,0 +1,46 @@
+# ZB3D E1-E9 observable runtime contract (OPT-SND first).
+schema_version: zb3d-e1-e9-probe-v1
+seed: 42
+class_names: [Background, Burst, Pit, Stain, Warpage, Pinhole]
+
+inputs:
+  d_latest_file: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/d0_d3_probe/LATEST_LANGUAGE_SUCCESS.txt'
+  c_latest_file: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/c1_c6_probe/LATEST_SUCCESS.txt'
+  c_config: '__PLQ_ROOT__/ZB3D_OPTSND/configs/c_module.yaml'
+
+output_root: '__PLQ_ROOT__/ZB3D_OPTSND/artifacts/e1_e9_probe'
+
+e3_instances:
+  # OPT-SND median XY nearest-neighbour spacing is about 0.0447 mm.
+  # A 0.09 mm graph radius connects adjacent raster samples without joining
+  # spatially separated class components.
+  radius_mm: 0.09
+  min_points: 5
+
+e4_metrology:
+  # Provisional calibration placeholder. Current OPT-SND XYZ is already in mm.
+  # Replace these three factors after the final KEYENCE calibration is fixed.
+  coordinate_scale_xyz: [1.0, 1.0, 1.0]
+  calibration_symbol: theta_cal=x
+  ring_inner_mm: 0.06
+  ring_outer_mm: 0.35
+  min_ring_points: 80
+
+e6_qwen:
+  enabled: true
+  # Hcls is consumed as six low-amplitude soft 3D scene tokens. Evidence JSON
+  # remains authoritative for categories and all numerical values.
+  hcls_scale: 0.05
+  max_history_turns: 12
+  max_new_tokens: 96
+  numerical_guard: true
+
+demo_questions:
+  - What defect categories are present in this point cloud?
+  - How many defect instances are present?
+  - Which defect instance is the deepest, and what are its depth and volume?
+  - What are its length and width?
+
+visualization:
+  point_size: 1.2
+

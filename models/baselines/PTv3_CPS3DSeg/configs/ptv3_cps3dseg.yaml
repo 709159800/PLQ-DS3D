@@ -1,0 +1,22 @@
+model: PT-v3m1-RPE
+input: centered_metric_xyz
+feature_channels: 3
+classes: [Background, Defect]
+voxel_size_m: 0.0025
+train_sample_rate: 0.60
+train_point_max: 90000
+train_loop: 3
+epochs: 100
+physical_batch: 1
+accum_steps: 5
+effective_batch: 5
+workers: 0
+amp: fp16
+class_weight: [0.050259049, 1.949740951]
+loss: weighted_cross_entropy_plus_lovasz
+optimizer: AdamW
+base_lr: 0.006
+block_lr: 0.0006
+weight_decay: 0.05
+scheduler: OneCycleLR
+val_test: complete_voxel_cloud_inverse_mapped_to_all_raw_points

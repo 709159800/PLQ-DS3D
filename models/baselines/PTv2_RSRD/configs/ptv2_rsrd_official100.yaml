@@ -1,0 +1,71 @@
+project: PTv2_RSRD
+protocol: rsrd_official90_v1
+
+model:
+  name: PT-v2m2
+  source: official Point Transformer V2 Mode2
+  in_channels: 3
+  input: aligned metric XYZ coordinates and centered XYZ features
+  num_classes: 2
+  grid_sizes_m: [0.0125, 0.025, 0.05]
+  drop_path_rate: 0.3
+  unpool_backend: interp
+
+dataset:
+  root: __BASELINES_ROOT__/PTv2_RSRD/data/rsrd_official90_v1/cache
+  split_root: __BASELINES_ROOT__/PTv2_RSRD/data_splits
+  classes: [Background, BumpPothole]
+  train_clouds: 496
+  val_clouds: 124
+  fixed_test_clouds: 90
+  voxel_size_m: 0.005
+  train_voxel_representative: random
+  train_sphere_crop_mode: random
+  train_point_max: 100000
+  val_crop: null
+  test_crop: null
+  val_complete_raw_points: true
+  test_complete_raw_points: true
+  test_tta_scales: [0.9, 0.95, 1.0, 1.05, 1.1]
+  test_tta_flip_x: [false, true]
+  test_tta_views: 10
+  test_during_training: false
+
+training:
+  epochs: 100
+  loop: 5
+  physical_batch: 5
+  gradient_accumulation: 1
+  effective_batch: 5
+  workers: 0
+  precision: FP16 AMP
+  optimizer: AdamW
+  learning_rate: 0.0025
+  weight_decay: 0.05
+  scheduler: MultiStepLR
+  milestones: [60, 80]
+  gamma: 0.1
+  default_class_weight: [0.455090994, 1.544909006]
+  label_smoothing: 0.0
+  optional_unweighted_switch: -NoClassWeight
+
+augmentation:
+  center_shift_apply_z: true
+  scale: [0.9, 1.1]
+  flip_x_probability: 0.5
+  flip_y_probability: 0.5
+  jitter_sigma_m: 0.000625
+  jitter_clip_m: 0.0025
+  chromatic_augmentation: false
+
+fixed_test_disclosure:
+  duplicate_cloud_samples: 0
+  source_frames_shared_with_train: 43
+  source_frames_shared_with_val: 13
+
+selection:
+  primary_checkpoint: best_val_miou.pth
+  additional:
+    - best_val_defect_iou.pth
+    - best_val_map.pth
+    - best_val_defect_f1.pth

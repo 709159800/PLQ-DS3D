@@ -1,0 +1,59 @@
+project_name: KPConvX_OPTSND
+model_name: KPConvX-L-Normal
+data_root: __PUBLIC_DATA_ROOT__/OPT-SND
+split_root: __BASELINES_ROOT__/KPConvX_OPTSND/data_splits/optsnd_fixed_v1
+output_root: __BASELINES_ROOT__/KPConvX_OPTSND/log/optsnd
+
+seed: 107
+num_classes: 6
+in_channels: 3
+voxel_size: 0.04
+train_voxel_max: 24000
+train_loop: 30
+batch_size: 4
+gradient_accumulation_steps: 2
+num_workers: 4
+epochs: 100
+
+model:
+  official_variant: KPConvX-L
+  layer_blocks: [3, 3, 9, 12, 3]
+  neighbor_limits: [12, 16, 20, 20, 20]
+  shell_sizes: [1, 14, 28]
+  kp_radius: 2.3
+  radius_scaling: 2.2
+  init_channels: 64
+  channel_scaling: 1.414
+
+optimizer:
+  type: AdamW
+  lr: 0.0025
+  weight_decay: 0.0001
+  grad_clip: 10.0
+
+scheduler:
+  type: CosineAnnealingLR
+  eta_min: 0.00001
+
+loss:
+  default_label_smoothing: 0.2
+  weighted_label_smoothing: 0.0
+  rare_class_weights: [0.50, 1.00, 2.50, 4.00, 0.75, 1.00]
+  default_use_class_weight: false
+
+evaluation:
+  point_max: 24000
+  core_points: 16000
+
+validation:
+  split_file: val.txt
+  full_resolution: true
+  max_votes: 0
+  every_epochs: 1
+
+test:
+  split_file: test_fixed_163.txt
+  manifest: __BASELINES_ROOT__/KPConvX_OPTSND/data_splits/optsnd_fixed_v1/test_manifest.csv
+  full_resolution: true
+  max_votes: 0
+  expected_split_sha256: 300f139894a1256a18f08f76bb2ff731be11684c190c5063b19316bfdae15923

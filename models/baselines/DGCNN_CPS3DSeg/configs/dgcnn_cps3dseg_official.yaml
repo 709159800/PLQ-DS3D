@@ -1,0 +1,42 @@
+model:
+  name: DGCNN
+  source: author TensorFlow semantic segmentation architecture
+  input_channels: 6
+  input: local XYZ + cloud-normalized XYZ
+  edge_channels: [64, 64, 64]
+  global_channels: 1024
+  segmentation_head: [512, 256, 2]
+  dropout: 0.3
+  k: 20
+
+dataset:
+  root: __PUBLIC_DATA_ROOT__/CPS3D-Seg/PointNeXt_CPS3Dseg_z
+  split_root: __BASELINES_ROOT__/DGCNN_CPS3DSeg/data_splits
+  train_clouds: 910
+  val_clouds: 195
+  fixed_test_clouds: 195
+  block_size_dataset_units: 1.2
+  points_per_block: 4096
+  occupied_train_blocks: 21383
+  voxelization: false
+  val_complete_original_points: true
+  test_complete_original_points: true
+
+training:
+  epochs: 100
+  precision: fp32
+  tf32: false
+  physical_batch: 8
+  gradient_accumulation: 3
+  effective_batch: 24
+  workers: 0
+  drop_last: true
+  forward_steps_per_epoch: 2670
+  optimizer_updates_per_epoch: 890
+  optimizer: Adam
+  learning_rate: 0.001
+  decay_factor: 0.5
+  decay_every_optimizer_updates: 25000
+  minimum_learning_rate: 0.00001
+  class_weight: [0.050259049, 1.949740951]
+  label_smoothing: 0.0
