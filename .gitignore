@@ -12,6 +12,7 @@ __pycache__/
 *.tiff
 *.ply
 *.zip
+*.tar.xz
 *.docx
 *.pdf
 *.pptx

@@ -9,4 +9,4 @@ FRD3D contains 1,010 line-laser scans of fuel-rod tube walls and end plugs.
 
 Point labels: 0 Background, 1 Scratch, 2 Pit, 3 Bump, 4 Stain. `mixed` groups samples containing several defect classes; it is not a sixth point label.
 
-Download all NPY ZIPs and the Metadata ZIP for point-cloud data. Raw TIFF ZIPs are optional. Extract the selected ZIPs into the same parent directory; they share the `FRD3D/` root. Source metadata is preserved unchanged.
+Download all NPY packages and the Metadata ZIP for point-cloud data. Raw TIFF packages are optional. Extract the selected packages into the same parent directory; they share the `FRD3D/` root. NPY and Raw packages use lossless `.tar.xz` compression. Source metadata is preserved unchanged.

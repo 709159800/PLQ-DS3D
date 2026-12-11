@@ -24,7 +24,7 @@ Data packages are distributed through [GitHub Releases](https://github.com/70915
 - `PointCloud_Metadata/`: 1,010 sample metadata JSON files, approximately 2.08 MiB.
 - `Raw_Data/`: 2,020 original height/brightness TIFF files, approximately 27.09 GiB.
 
-See [the dataset description](data/FRD3D/README.md) for fields and labels. Download all NPY parts and the Metadata ZIP for point-cloud data; the raw TIFF packages are optional.
+See [the dataset description](data/FRD3D/README.md) for fields and labels. Download all NPY parts and the Metadata ZIP for point-cloud data; the raw TIFF packages are optional. NPY and Raw packages use lossless `.tar.xz` compression. The download script verifies and extracts the packages automatically.
 
 ```bash
 python scripts/download_data.py --output ./datasets --group npy
@@ -33,7 +33,7 @@ python scripts/download_data.py --output ./datasets --group raw
 
 ## Basic use
 
-Install a CUDA-compatible PyTorch and sparse-convolution environment, then install the Python requirements. Baselines retain their own dependency/build files for their CUDA operators.
+Use Python 3.12 or later. Install a CUDA-compatible PyTorch and sparse-convolution environment, then install the Python requirements. Baselines retain their own dependency/build files for their CUDA operators.
 
 ```bash
 pip install -r requirements.txt

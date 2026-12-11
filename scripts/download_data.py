@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -31,12 +32,20 @@ def main():
         with path.open('rb') as f:
             for block in iter(lambda:f.read(8*1024*1024),b''):h.update(block)
         if path.stat().st_size!=record['size'] or h.hexdigest()!=record['sha256']:
-            raise SystemExit(f'Checksum mismatch: {path}; remove that cached ZIP and retry.')
-        with zipfile.ZipFile(path) as z:
-            for item in z.infolist():
-                target=(args.output/item.filename).resolve()
-                if not target.is_relative_to(args.output.resolve()):raise ValueError('Unsafe archive path')
-            z.extractall(args.output)
+            raise SystemExit(f'Checksum mismatch: {path}; remove that cached package and retry.')
+        if path.name.endswith('.tar.xz'):
+            with tarfile.open(path,'r:xz') as tar:
+                for item in tar.getmembers():
+                    target=(args.output/item.name).resolve()
+                    if not (item.isfile() or item.isdir()) or not target.is_relative_to(args.output.resolve()):
+                        raise ValueError('Unsafe archive member')
+                tar.extractall(args.output,filter='data')
+        else:
+            with zipfile.ZipFile(path) as z:
+                for item in z.infolist():
+                    target=(args.output/item.filename).resolve()
+                    if not target.is_relative_to(args.output.resolve()):raise ValueError('Unsafe archive path')
+                z.extractall(args.output)
         print('Verified and extracted',name,flush=True)
 
 if __name__=='__main__':main()
