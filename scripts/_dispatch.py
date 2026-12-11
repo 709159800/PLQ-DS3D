@@ -10,6 +10,7 @@ def run(filename):
     parser=argparse.ArgumentParser(add_help=False)
     parser.add_argument('--dataset',choices=PROJECTS,default='frd3d')
     args,rest=parser.parse_known_args()
+    if isinstance(filename,dict):filename=filename[args.dataset]
     project=ROOT/'.local'/'models'/'plq_ds3d'/PROJECTS[args.dataset]
     script=project/'tools'/filename
     if not script.is_file():raise SystemExit('Run scripts/configure_paths.py first.')
