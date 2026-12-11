@@ -18,7 +18,7 @@ Baselines: PointNet++, PointNeXt, SPUNet, KPConvX, OA-CNNs, DGCNN, 3D-GCN, AGCon
 
 ## FRD3D download
 
-Data packages are distributed through [GitHub Releases](https://github.com/709159800/PLQ-DS3D/releases/tag/frd3d-v1.0). The release is being assembled; download it after the complete release becomes available.
+Data packages are distributed through [GitHub Releases](https://github.com/709159800/PLQ-DS3D/releases/tag/frd3d-v1.0).
 
 - `PointCloud_NPY/`: 1,010 complete point clouds, approximately 97.79 GiB before compression.
 - `PointCloud_Metadata/`: 1,010 sample metadata JSON files, approximately 2.08 MiB.
