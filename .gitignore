@@ -1,5 +1,5 @@
-.local/
-datasets/
+/.local/
+/datasets/
 __pycache__/
 *.pyc
 *.pth
@@ -17,10 +17,10 @@ __pycache__/
 *.pptx
 *.png
 *.jpg
-logs/
-log/
-results/
-test_results/
-weights/
-checkpoints/
+/logs/
+/log/
+/results/
+/test_results/
+/weights/
+/checkpoints/
 .env
