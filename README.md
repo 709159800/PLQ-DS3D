@@ -44,5 +44,3 @@ python scripts/infer.py --dataset frd3d --help
 ```
 
 Path configuration creates a local working copy in `.local/models/`; the distributed source templates remain unchanged. The original framework configurations and entry scripts are preserved within each project. Configure other public dataset paths with `--public-data-root` when needed.
-
-The shared evaluation code reports raw computed metrics without display offsets. This repository does not include trained weights, experiment results, logs, prediction files, application interfaces, or manuscript submission files.
